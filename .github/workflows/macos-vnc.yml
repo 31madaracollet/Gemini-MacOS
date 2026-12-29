@@ -10,7 +10,6 @@ jobs:
     steps:
       - name: Ekran paylaşımı ve VNC aç
         env:
-          NGROK_AUTH_TOKEN: ${{ secrets.NGROK_AUTH_TOKEN }}
           VNC_USER_PASSWORD: ${{ secrets.VNC_USER_PASSWORD }}
           VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
         run: |
@@ -30,11 +29,10 @@ jobs:
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
             -restart -agent -menu
 
-          brew install --cask ngrok
-          ngrok config add-authtoken "$NGROK_AUTH_TOKEN"
-          ngrok tcp 5900 --log=stdout > ngrok.log &
+          brew install bore-cli
+          bore local 5900 --to bore.pub > bore.log 2>&1 &
           sleep 5
-          grep -oE 'tcp://[^ ]+' ngrok.log | head -n 1
+          cat bore.log
 
       - name: Oturumu açık tut
         run: sleep 21000
